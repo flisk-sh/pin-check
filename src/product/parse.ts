@@ -14,10 +14,25 @@ export type Uses = { file: string; line?: number; value: string } & (
 	| { kind: "limit"; why: string }
 );
 
-const unquote = (text: string): string => {
-	const quoted = /^(["'])(.*?)\1\s*(?:#.*)?$/.exec(text);
-	return quoted ? quoted[2] : text.replace(/(^|\s)#.*$/, "").trim();
-};
+/** The line without its YAML comment. One pass: a regex like /\s#.*$/ is quadratic on hostile lines. */
+function uncomment(line: string): string {
+	let quote = "";
+	/** The last character that was not a space; a quote opens a string only at the start of a value. */
+	let last = "";
+	for (let i = 0; i < line.length; i++) {
+		const c = line[i];
+		if (quote) {
+			if (c === "\\" && quote === '"') i++;
+			else if (c === quote) quote = "";
+		} else if (c === "#" && (i === 0 || line[i - 1] === " " || line[i - 1] === "\t")) return line.slice(0, i).trimEnd();
+		else if ((c === '"' || c === "'") && (last === "" || ":-[{,?".includes(last))) quote = c;
+		if (c !== " " && c !== "\t") last = c;
+	}
+	return line.trimEnd();
+}
+
+const unquote = (text: string): string =>
+	(text[0] === '"' || text[0] === "'") && text.length > 1 && text.endsWith(text[0]) ? text.slice(1, -1) : text;
 
 export function classify(file: string, line: number, value: string): Uses {
 	const base = { file, line, value };
@@ -55,16 +70,18 @@ export function parseFile(file: string, content: string): Uses[] {
 			out.push({ file, line: i + 1, value: "", kind: "limit", why: `a line over ${MAX_LINE_CHARS} characters was not read` });
 			continue;
 		}
+		const code = uncomment(line);
 		const column = /^[\s-]*/.exec(line)![0].length;
-		const found = /^(["']?)uses\1\s*:(?:\s+(.*))?$/.exec(line.slice(column));
-		const opensBlock = /:\s+[|>][+\-\d]*\s*(?:#.*)?$/.test(line) || /^\s*-\s+[|>][+\-\d]*\s*$/.test(line);
+		// [\s\S], not a dot: a dot stops at U+2028, and the failed match would backtrack over every space.
+		const found = /^(["']?)uses\1\s*:(?:\s+([\s\S]*))?$/.exec(code.slice(column));
+		const opensBlock = /:\s+[|>][+\-\d]*$/.test(code) || /^\s*-\s+[|>][+\-\d]*$/.test(code);
 		if (opensBlock) block = column;
 		if (found) {
 			const value = unquote((found[2] ?? "").trim());
 			if (!value || opensBlock || /^[*&{[]/.test(value))
 				out.push({ file, line: i + 1, value, kind: "unknown", why: "the value is not written on the same line" });
 			else out.push(classify(file, i + 1, value));
-		} else if (/[{,]\s*["']?uses["']?\s*:/.test(line.replace(/\s#.*$/, "")))
+		} else if (/[{,]\s*["']?uses["']?\s*:/.test(code))
 			out.push({ file, line: i + 1, value: "", kind: "unknown", why: "uses inside an inline { } map is not read" });
 	}
 	return out;

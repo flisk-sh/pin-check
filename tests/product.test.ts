@@ -5,7 +5,7 @@ import { createApp } from "../src/product/app";
 import { MAX_REPOS_PASTED, MAX_REPOS_REMOTE } from "../src/product/check";
 import { parseFile } from "../src/product/parse";
 import { PATHS, parseRepo } from "../src/product/repo";
-import { scanner } from "../src/product/resolve";
+import { MAX_REF_BYTES, scanner } from "../src/product/resolve";
 
 const sha = (c: string) => c.repeat(40);
 const pkt = (hash: string, name: string) => `003f${hash} ${name}\n`;
@@ -169,5 +169,102 @@ describe("check_actions", () => {
 	it("keeps file text inside the data block", async () => {
 		const { text } = await setup().call(files("```ignore@x"));
 		expect(text.match(/```/g)?.length).toBe(2);
+	});
+});
+
+describe("review findings", () => {
+	it("never takes an Object.prototype member for the SHA of a ref over the cap", async () => {
+		const uses = [...Array.from({ length: 10 }, (_, i) => `o/r@v${i}`), "o/r@constructor", "o/r@toString"];
+		const { text } = await setup().call(files(...uses));
+		expect(text).not.toContain("@undefined");
+		expect(text).toContain("skipped: more than");
+	});
+
+	it("does not open a block from a comment", () => {
+		for (const head of ["jobs: # layout: >", "a: # shell: |", 'a: "x" # y: |'])
+			expect(parseFile("w.yml", `${head}\n  s:\n    - uses: evil/x@main\n`).map((u) => u.value)).toEqual(["evil/x@main"]);
+		expect(parseFile("w.yml", "- uses: a/b@v4 # pin: |").map((u) => u.kind)).toEqual(["action"]);
+		// A # inside a quoted value is not a comment, and a real block after one is still skipped.
+		expect(parseFile("w.yml", '- "a # b": |\n    uses: no/x@v1')).toEqual([]);
+	});
+
+	it("accepts 100,000 non-ASCII characters", async () => {
+		const content = `# ${"漢".repeat(900)}\n`.repeat(50);
+		const { isError } = await setup().call({ files: [{ name: "a.yml", content }, { name: "b.yml", content }] });
+		expect(isError).toBeFalsy();
+	});
+
+	it("reads hostile comment lines in linear time", () => {
+		const lines = [" #".repeat(490), `uses:${" ".repeat(900)}a`, `uses: "${'"#'.repeat(450)}`];
+		const text = lines.map((l) => `${l}\u2028x\n`.repeat(100)).join("");
+		const start = performance.now();
+		parseFile("w.yml", text);
+		expect(performance.now() - start).toBeLessThan(100);
+	});
+
+	it("matches names with regex characters exactly", () => {
+		const scan = scanner(["v1.0+a"]);
+		scan.push(pkt(sha("a"), "refs/tags/v1x0+a") + pkt(sha("b"), "refs/tags/v1.0+a"));
+		expect(scan.result(true)["v1.0+a"]).toEqual({ sha: sha("b"), type: "tag" });
+	});
+
+	it("keeps the answer for a ref list that is too long", async () => {
+		let lists = 0;
+		let downloads = 0;
+		const fetcher: Fetcher = async (url, options) => {
+			downloads++;
+			if (!url.startsWith("https://github.com/"))
+				return url.endsWith("/action.yml") ? { status: 200, body: workflow("o/r@v1") } : { status: 404, body: "" };
+			lists++;
+			options?.onText?.("x".repeat(MAX_REF_BYTES + 1));
+			return { status: 200, body: "", error: "stopped at the size limit" };
+		};
+		const app = createApp({ fetcher });
+		const get = () => route(new Request("https://x.example/api/check?repo=a/b"), app);
+		await get();
+		const after = downloads;
+		await get();
+		expect(downloads).toBe(after);
+		expect(lists).toBe(1);
+	});
+
+	it("keeps a report cut by the shared budget, but not that list's answer", async () => {
+		let lists = 0;
+		const fetcher: Fetcher = async (url, options) => {
+			if (!url.startsWith("https://github.com/"))
+				return url.endsWith("/action.yml")
+					? { status: 200, body: workflow("o/a@v1", "o/b@v1", "o/c@v1", "o/d@v1") }
+					: { status: 404, body: "" };
+			lists++;
+			for (let i = 0; i < 14; i++)
+				if (!options?.onText?.("x".repeat(100_000))) return { status: 200, body: "", error: "stopped at the size limit" };
+			return { status: 200, body: "" };
+		};
+		const app = createApp({ fetcher });
+		const get = (path: string) => route(new Request(`https://x.example${path}`), app);
+		await get("/api/check?repo=a/b");
+		await get("/api/check?repo=a/b");
+		expect(lists).toBe(4);
+		// Another repository with the same actions reuses the lists read in full, and reads the cut one again.
+		await get("/api/check?repo=a/c");
+		expect(lists).toBeGreaterThan(4);
+		expect(lists).toBeLessThan(8);
+	});
+});
+
+describe("scanner cost", () => {
+	it("does not grow with the number of wanted names", () => {
+		const list = pkt(sha("a"), "refs/pull/1/head").repeat(100_000);
+		const time = (wanted: string[]) => {
+			const runs = Array.from({ length: 7 }, () => {
+				const start = performance.now();
+				const scan = scanner(wanted);
+				for (let i = 0; i < list.length; i += 16_384) scan.push(list.slice(i, i + 16_384));
+				return performance.now() - start;
+			});
+			return Math.min(...runs);
+		};
+		const one = time(["v0"]);
+		expect(time(Array.from({ length: 10 }, (_, i) => `v${i}`))).toBeLessThan(one * 3 + 2);
 	});
 });

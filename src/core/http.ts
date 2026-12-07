@@ -3,8 +3,9 @@
 import { clientIp } from "./guard";
 import { handleMcp, isModern, type McpServer, versionError } from "./mcp";
 
-// Room for the pasted files of check_actions (100,000 characters) plus JSON escaping.
-const MAX_BODY = 262_144;
+// Bytes. Room for the pasted files of check_actions (100,000 characters) at up to 6 bytes each (a \uXXXX escape),
+// plus their names and the JSON around them.
+const MAX_BODY = 655_360;
 
 export const SECURITY_HEADERS: Record<string, string> = {
 	"content-security-policy": "default-src 'none'; frame-ancestors 'none'",

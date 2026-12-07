@@ -48,7 +48,7 @@ describe("POST /mcp", () => {
 	it("handles notifications, bad input and oversized bodies and batches", async () => {
 		expect((await post({ jsonrpc: "2.0", method: "notifications/initialized" })).status).toBe(202);
 		expect((await post("{")).status).toBe(400);
-		expect((await post("x".repeat(300_000))).status).toBe(413);
+		expect((await post("x".repeat(700_000))).status).toBe(413);
 		const batch = (await (await post([call, { ...call, id: 2 }])).json()) as any;
 		expect(batch[1].error.message).toContain("one tools/call");
 	});

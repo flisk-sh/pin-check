@@ -73,7 +73,9 @@ function judge(u: Uses, resolved: Map<string, Resolved>, maxRepos: number): Find
 				};
 	if (u.pinned)
 		return { ...base, status: "pinned", detail: "Full 40-character commit SHA. The commit itself was not verified." };
-	const answer = resolved.get(repoKey(u))?.refs[u.ref];
+	const refs = resolved.get(repoKey(u))?.refs;
+	// hasOwn: a ref that was not looked up may be called "constructor".
+	const answer = refs && Object.hasOwn(refs, u.ref) ? refs[u.ref] : undefined;
 	if (!answer || "why" in answer) {
 		const why = answer?.why ?? `skipped: more than ${maxRepos} action repositories, or ${MAX_REFS_PER_REPO} refs of one, in one check`;
 		return {
@@ -176,7 +178,7 @@ export async function checkFiles(
 		filesRead,
 		notes: notes.slice(0, 30),
 		checkedAt: (deps.now?.() ?? new Date()).toISOString(),
-		incomplete: Boolean(extra.failed?.length) || [...resolved.values()].some((r) => !r.complete),
+		incomplete: Boolean(extra.failed?.length) || [...resolved.values()].some((r) => r.keep === "nothing"),
 	};
 }
 

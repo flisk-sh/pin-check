@@ -15,23 +15,27 @@ const OVERLAP = 300;
 export type Resolution = { sha: string; type: "tag" | "branch" } | { why: string };
 export interface Resolved {
 	refs: Record<string, Resolution>;
-	/** False when the list was not read to its end, so the answer is not kept. */
-	complete: boolean;
+	/**
+	 * What may be cached: "all" of it; only the "report" built on it (the list was cut by this check's shared budget,
+	 * so another check may read more); or "nothing" (a failure that can pass).
+	 */
+	keep: "all" | "report" | "nothing";
 }
 
 export function scanner(wanted: string[]) {
-	const names = wanted.flatMap((ref) => [`refs/heads/${ref}`, `refs/tags/${ref}`, `refs/tags/${ref}^{}`]);
+	// One pass for all the names: a search per name reads the whole list up to 30 times.
+	const names = wanted.map((ref) => ref.replace(/[.+*?^${}()|[\]\\]/g, "\\$&")).join("|");
+	const lines = new RegExp(` (refs/(?:heads|tags)/(?:${names})(?:\\^\\{\\})?)\n`, "g");
 	const found = new Map<string, string>();
 	let carry = "";
 	return {
 		push(text: string) {
 			const buffer = carry + text;
-			for (const name of names) {
-				if (found.has(name)) continue;
-				const at = buffer.indexOf(` ${name}\n`);
-				if (at < 40) continue;
-				const sha = buffer.slice(at - 40, at);
-				if (/^[0-9a-f]{40}$/.test(sha)) found.set(name, sha);
+			lines.lastIndex = 0;
+			for (let hit = lines.exec(buffer); hit; hit = lines.exec(buffer)) {
+				if (hit.index < 40 || found.has(hit[1])) continue;
+				const sha = buffer.slice(hit.index - 40, hit.index);
+				if (/^[0-9a-f]{40}$/.test(sha)) found.set(hit[1], sha);
 			}
 			carry = buffer.slice(-OVERLAP);
 		},
@@ -69,36 +73,39 @@ export function createResolver(fetcher: Fetcher, cache?: SharedCache) {
 		const key = `${owner}/${repo}`.toLowerCase() + ` ${refs.join(" ")}`;
 		const near = memory.get(key);
 		if (near) return near;
-		const request = new Request(`https://cache.invalid/refs1?key=${encodeURIComponent(key)}`);
+		const request = new Request(`https://cache.invalid/refs2?key=${encodeURIComponent(key)}`);
 		const hit = await cache?.match(request).catch(() => undefined);
 		if (hit) return (await hit.json()) as Resolved;
 
 		const scan = scanner(refs);
 		let read = 0;
+		let outOfBudget = false;
 		const answer = await fetcher(`https://github.com/${owner}/${repo}.git/info/refs?service=git-upload-pack`, {
 			maxBytes: MAX_REF_BYTES,
 			onText: (text) => {
 				read += text.length;
 				budget.left -= text.length;
 				scan.push(text);
-				return budget.left > 0 && read <= MAX_REF_BYTES;
+				if (read > MAX_REF_BYTES) return false;
+				outOfBudget = budget.left <= 0;
+				return !outOfBudget;
 			},
 		});
-		const none = (why: string, complete: boolean): Resolved => ({
+		const none = (why: string, keep: Resolved["keep"]): Resolved => ({
 			refs: Object.fromEntries(refs.map((ref) => [ref, { why }])),
-			complete,
+			keep,
 		});
 		let out: Resolved;
 		if (answer.status === 200) {
-			const complete = !answer.error;
-			out = { refs: scan.result(complete), complete };
+			// A list over its own limit is cut the same way every time, so that answer is kept too.
+			out = { refs: scan.result(!answer.error), keep: answer.error && outOfBudget ? "report" : "all" };
 		} else if ([401, 403, 404].includes(answer.status))
-			out = none("GitHub shows no public repository by this name (private, missing or refused)", answer.status !== 403);
+			out = none("GitHub shows no public repository by this name (private, missing or refused)", answer.status === 403 ? "nothing" : "all");
 		else if (answer.status >= 300 && answer.status < 400)
-			out = none("the repository was renamed or moved; redirects are not followed", true);
-		else out = none("GitHub did not answer", false);
+			out = none("the repository was renamed or moved; redirects are not followed", "all");
+		else out = none("GitHub did not answer", "nothing");
 
-		if (out.complete) {
+		if (out.keep === "all") {
 			memory.set(key, out);
 			await cache
 				?.put(
