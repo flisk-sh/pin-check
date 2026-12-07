@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Actions Pin Check</title>
+<meta name="description" content="What Actions Pin Check sends, caches and logs.">
+<link rel="canonical" href="https://pin-check.flisk.si/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p>This covers the Actions Pin Check page, its JSON API and its MCP server. There are no accounts, no database, no cookies and no analytics script.</p>
+<h2>What you send</h2>
+<p>A repository address, or the names and contents of files you or your assistant paste into the check_actions tool. The page puts the repository in its own address (<code>?repo=</code>), so it can stay in your browser history.</p>
+<h2>Who else is asked</h2>
+<ul>
+<li><code>raw.githubusercontent.com</code>: for a repository check, a fixed list of file paths is requested under that owner, name and branch.</li>
+<li><code>github.com</code>: the public ref list of each action repository named by a tag or branch, including names found in pasted files. Your files themselves are not sent.</li>
+</ul>
+<p>These requests are made by the server with its own user agent. The code does not add your IP address or anything else about you to them.</p>
+<p>The service runs on Cloudflare, which handles every request, including your IP address, the address you asked for and what you sent. If you use it through an AI assistant, that assistant's provider handles your conversation under its own terms.</p>
+<h2>What is cached</h2>
+<ul>
+<li>Repository reports, which hold the repository name and the references found in its files: reused for up to 10 minutes, in Cloudflare's cache and in server memory. Someone else asking for the same repository in that time can get the same report. A report is not cached when a download failed.</li>
+<li>Looked-up SHAs, stored under the action repository and ref names (also those from pasted files): up to 10 minutes in Cloudflare's cache and 10 minutes in server memory, so one can be reused for up to 20 minutes.</li>
+<li>Pasted files and the reports made from them are not cached or stored.</li>
+</ul>
+<p>An expired entry in server memory is no longer used, but may stay there until it is replaced or the server instance stops.</p>
+<h2>Rate limits and IP addresses</h2>
+<p>To limit abuse, requests are counted per hour by your IPv4 address, or by the /64 block of your IPv6 address. Addresses that Anthropic sends connector requests from are shared by many people and get a higher limit. The counts and addresses are held only in the memory of a server instance. The code does not write them to disk or send them anywhere. An old count may stay in memory until the instance stops.</p>
+<h2>Logs</h2>
+<p>The code logs one thing: the error, when a request fails unexpectedly. An error message could include part of what was sent. It does not log requests, addresses or file contents otherwise. Cloudflare keeps its own request records and statistics under <a href="https://www.cloudflare.com/privacypolicy/">its privacy policy</a>.</p>
+<h2>Contact</h2>
+<p>Through <a href="https://flisk.si/">flisk.si</a>.</p>
+</main>
+<footer><a href="/">Actions Pin Check</a></footer>
+</body>
+</html>

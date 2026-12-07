@@ -1,0 +1,13 @@
+# Cloudflare Workers, free plan. No bindings, no secrets.
+name = "pin-check"
+main = "src/worker.ts"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+# The Cache API only keeps entries on a custom domain, not on workers.dev.
+routes = [{ pattern = "pin-check.flisk.si", custom_domain = true }]
+
+# The page, styles, script and icons: served without running the Worker, so they cost none of the daily requests.
+[assets]
+directory = "./public"

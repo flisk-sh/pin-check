@@ -1,0 +1,15 @@
+{
+  "name": "flisk-pin-check",
+  "description": "Flisk's Actions Pin Check plugin. Are your GitHub Actions pinned to commit SHAs? The current SHA for each tag or branch, the replacement line and a score. Free, no account.",
+  "owner": {
+    "name": "Flisk",
+    "url": "https://flisk.sh"
+  },
+  "plugins": [
+    {
+      "name": "pin-check",
+      "source": "./plugins/pin-check",
+      "description": "Are your GitHub Actions pinned to commit SHAs? The current SHA for each tag or branch, the replacement line and a score. Free, no account."
+    }
+  ]
+}

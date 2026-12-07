@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pin-check": {
+      "type": "http",
+      "url": "https://pin-check.flisk.si/mcp"
+    }
+  }
+}

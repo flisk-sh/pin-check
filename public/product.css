@@ -1,0 +1,4 @@
+.mutable, .error { color: var(--bad); }
+.unknown { color: var(--warn); }
+.pinned, .local { color: var(--ok); }
+li code { overflow-wrap: anywhere; }

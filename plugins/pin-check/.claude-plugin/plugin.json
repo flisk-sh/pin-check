@@ -1,0 +1,13 @@
+{
+  "name": "pin-check",
+  "displayName": "Actions Pin Check plugin",
+  "version": "1.0.0",
+  "description": "Are your GitHub Actions pinned to commit SHAs? The current SHA for each tag or branch, the replacement line and a score. Free, no account.",
+  "author": {
+    "name": "Flisk",
+    "url": "https://flisk.sh"
+  },
+  "license": "MIT",
+  "keywords": ["github actions", "pin actions", "commit sha", "supply chain", "workflow", "mcp"],
+  "icon": "./.claude-plugin/icon.png"
+}

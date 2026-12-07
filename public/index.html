@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actions Pin Check: are your GitHub Actions pinned?</title>
+<meta name="description" content="Check whether the GitHub Actions of a public repository are pinned to commit SHAs, and get the replacement lines.">
+<link rel="canonical" href="https://pin-check.flisk.si/">
+<meta property="og:title" content="Actions Pin Check">
+<meta property="og:description" content="Are your GitHub Actions pinned to commit SHAs?">
+<meta property="og:url" content="https://pin-check.flisk.si/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/product.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Actions Pin Check</h1>
+<p>Are your GitHub Actions pinned to commit SHAs?</p>
+<form id="form" action="/" method="get">
+<label for="repo">Public GitHub repository</label>
+<div class="row">
+<input id="repo" name="repo" type="text" inputmode="url" placeholder="https://github.com/owner/name" required maxlength="300">
+<button type="submit">Check</button>
+</div>
+</form>
+<noscript><p>This form needs JavaScript. The JSON API works without it: <code>/api/check?repo=owner/name</code></p></noscript>
+<p id="status" role="status"></p>
+<div id="result" hidden>
+<h2 id="score" tabindex="-1"></h2>
+<p id="summary"></p>
+<ul id="findings"></ul>
+<ul id="notes" class="note"></ul>
+<p id="data" class="note"></p>
+</div>
+<h2>Use it from your assistant</h2>
+<p>Add this remote MCP server, no account or key:</p>
+<pre tabindex="0"><code>https://pin-check.flisk.si/mcp</code></pre>
+<p>Then ask: "Are the actions in github.com/owner/name pinned?"</p>
+<h2>What it cannot tell</h2>
+<p>A repository check reads only <code>action.yml</code> and a fixed list of common workflow file names, because folders cannot be listed without the GitHub API. For other names, paste the files through your assistant. A pin fixes which code runs, not whether that code is safe.</p>
+</main>
+<footer><a href="/privacy">Privacy</a>. <a href="https://github.com/flisk-sh/pin-check">Source (MIT)</a></footer>
+</body>
+</html>
