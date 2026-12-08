@@ -77,6 +77,11 @@ describe("parse", () => {
 		expect(kinds(yaml)).toEqual(["action:o/r/.github/workflows/x.yml@v1", "action:a/b@main", "local:./local", "docker:docker://alpine:3"]);
 	});
 
+	it("treats a $/ reference as local, as ./ is", () => {
+		const yaml = "- uses: $/.github/workflows/plan.yml\n- uses: $/actions/setup";
+		expect(kinds(yaml)).toEqual(["local:$/.github/workflows/plan.yml", "local:$/actions/setup"]);
+	});
+
 	it("reports what it cannot read instead of dropping it", () => {
 		const text = "- uses: a/b@${{ matrix.v }}\n- {uses: a/b@v1}\n- uses: a/b\n- uses: a/../b@v1\n- uses: a/b@v1..2\n- uses: *x\n- uses:";
 		expect(parseFile("w.yml", text).map((u) => u.kind)).toEqual(Array(7).fill("unknown"));

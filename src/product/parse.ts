@@ -37,7 +37,9 @@ const unquote = (text: string): string =>
 export function classify(file: string, line: number, value: string): Uses {
 	const base = { file, line, value };
 	const unknown = (why: string): Uses => ({ ...base, kind: "unknown", why });
-	if (value.startsWith("./") || value.startsWith("../")) return { ...base, kind: "local" };
+	// "$/" is the same repository at the running commit; GitHub allows no "@ref" on it.
+	if (value.startsWith("./") || value.startsWith("../") || (value.startsWith("$/") && !value.includes("@")))
+		return { ...base, kind: "local" };
 	if (value.startsWith("docker://")) return { ...base, kind: "docker", pinned: /@sha256:[0-9a-f]{64}$/.test(value) };
 	if (value.includes("${{")) return unknown("the value is built by an expression");
 	const at = value.indexOf("@");
