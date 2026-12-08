@@ -12,6 +12,23 @@ What is sent, cached and logged is on the [privacy page](public/privacy.html).
 
 The intended host is `pin-check.flisk.si`. It is not deployed yet.
 
+## GitHub Action
+
+The same check on your own runner. It reads every file in `.github/workflows` and every `action.yml`, asks `git` for the commits, and reports to Code scanning. Replace `<sha>` with a commit of this repository.
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  - uses: flisk-sh/pin-check@<sha>
+    with:
+      fail-on-findings: "false" # "true" fails the step when something is unpinned
+```
+
+Code scanning is free for public repositories; private ones need GitHub Code Security. Not made by GitHub.
+
 ## What to ask
 
 - "Are the actions in https://github.com/owner/name pinned?"

@@ -1,4 +1,5 @@
 node_modules/
+pin-check.sarif
 dist/
 .wrangler/
 .env
