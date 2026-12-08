@@ -14,7 +14,7 @@ The intended host is `pin-check.flisk.si`. It is not deployed yet.
 
 ## GitHub Action
 
-The same check on your own runner. It reads every file in `.github/workflows` and every `action.yml`, asks `git` for the commits, and reports to Code scanning. Replace `<sha>` with a commit of this repository.
+The same check on your own runner. It reads every file in `.github/workflows` and every `action.yml`, asks `git` for the commits, and reports to Code scanning.
 
 ```yaml
 permissions:
@@ -22,7 +22,7 @@ permissions:
   security-events: write
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  - uses: flisk-sh/pin-check@<sha>
+  - uses: flisk-sh/pin-check@b2c113ca24adbbc9ed8297eb03a137132739537b # main, 2026-12-08
     with:
       fail-on-findings: "false" # "true" fails the step when something is unpinned
 ```
