@@ -1,0 +1,6 @@
+{
+  "status": "production",
+  "owner": "odykyi",
+  "mode": "report",
+  "mcp_server": { "url": "https://pin-check.flisk.si/mcp" }
+}
