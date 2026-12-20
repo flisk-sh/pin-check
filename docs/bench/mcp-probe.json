@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-20T23:39:30.310Z",
+  "url": "https://pin-check.flisk.si/mcp",
+  "userAgent": "gel-mcp-probe/1.0 (+https://github.com/flisk-sh/gel)",
+  "auth": "none",
+  "ok": true,
+  "server": {
+    "name": "pin-check",
+    "title": "Actions Pin Check MCP",
+    "version": "1.0.0"
+  },
+  "protocol": {
+    "modern": true,
+    "legacy": true,
+    "negotiated": "2025-06-18"
+  },
+  "capabilities": [
+    "tools"
+  ],
+  "tools": [
+    {
+      "name": "check_actions",
+      "title": "Check GitHub Actions pins",
+      "descriptionLength": 413,
+      "annotations": true,
+      "readOnlyHint": true
+    }
+  ],
+  "steps": [
+    {
+      "step": "discover",
+      "method": "server/discover",
+      "required": false,
+      "ok": true,
+      "status": 200,
+      "ms": 104
+    },
+    {
+      "step": "initialize",
+      "method": "initialize",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 29
+    },
+    {
+      "step": "initialized",
+      "method": "notifications/initialized",
+      "required": true,
+      "ok": true,
+      "status": 202,
+      "ms": 32
+    },
+    {
+      "step": "tools/list",
+      "method": "tools/list",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 98
+    },
+    {
+      "step": "tools/list (2026-07-28)",
+      "method": "tools/list",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 42
+    },
+    {
+      "step": "GET",
+      "method": "GET",
+      "required": true,
+      "ok": true,
+      "status": 405,
+      "ms": 41
+    }
+  ]
+}
