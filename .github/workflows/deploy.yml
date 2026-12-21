@@ -19,7 +19,7 @@ concurrency:
 jobs:
   deploy:
     if: "(github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') || github.event.workflow_run.conclusion == 'success'"
-    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@main
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@ca7212e061b7a0d77cac8fe40e002c14b5644355 # main
     with:
       url: https://pin-check.flisk.si
       bun_version: "1.4.5"
