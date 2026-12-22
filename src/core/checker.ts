@@ -15,6 +15,8 @@ export interface Refused {
 }
 
 export interface CheckerOptions {
+	/** This product's name. The Workers cache is shared by every Worker of the zone, so without it one product answers with another's report. */
+	name: string;
 	cache?: SharedCache;
 	ttlSeconds?: number;
 	/** Uncached checks per client per hour. */
@@ -28,9 +30,10 @@ export interface CheckerOptions {
 
 export function createChecker<T extends object>(
 	run: (key: string) => Promise<T>,
-	options: CheckerOptions = {},
+	options: CheckerOptions,
 ) {
 	const {
+		name,
 		cache,
 		ttlSeconds = 600,
 		perHour = 60,
@@ -49,7 +52,7 @@ export function createChecker<T extends object>(
 		fresh = false,
 	): Promise<T | Refused> {
 		const request = new Request(
-			`https://cache.invalid/v1?key=${encodeURIComponent(key)}`,
+			`https://cache.invalid/${name}/v1?key=${encodeURIComponent(key)}`,
 		);
 		if (!fresh) {
 			const near = memory.get(key);
