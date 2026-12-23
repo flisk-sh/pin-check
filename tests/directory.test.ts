@@ -22,10 +22,10 @@ describe("directory assets", () => {
 		}
 	});
 
-	it("has a 512x512 PNG icon and a linked privacy page without inline code", async () => {
+	it("has a 512x512 PNG icon and a link to the shared privacy notice", async () => {
 		const png = new DataView(await file("icon-512.png").arrayBuffer());
 		expect([png.getUint32(0), png.getUint32(16), png.getUint32(20)]).toEqual([0x89504e47, 512, 512]);
-		expect(await file("index.html").text()).toContain('href="/privacy"');
-		expect(await file("privacy.html").text()).not.toMatch(/<script|<style| style=/);
+		expect(await file("index.html").text()).toContain('href="https://flisk.si/privacy/"');
+		expect(await file("_redirects").text()).toContain("/privacy https://flisk.si/privacy/ 301");
 	});
 });
