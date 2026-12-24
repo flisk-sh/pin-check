@@ -16,7 +16,7 @@ export function findFiles(root: string): string[] {
 	for (const pattern of PATTERNS)
 		for (const path of new Bun.Glob(pattern).scanSync({ cwd: root, dot: true }))
 			if (!/(^|\/)(node_modules|\.git)\//.test(path) && statSync(join(root, path)).size <= 1_000_000) found.add(path);
-	return [...found].sort();
+	return [...found].sort((a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0));
 }
 
 export const gitRefs: ListRefs = (owner, repo) => {

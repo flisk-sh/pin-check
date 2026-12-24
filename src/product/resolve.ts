@@ -69,7 +69,7 @@ export function createResolver(fetcher: Fetcher, cache?: SharedCache) {
 		wanted: string[],
 		budget: { left: number },
 	): Promise<Resolved> {
-		const refs = [...wanted].sort();
+		const refs = [...wanted].sort((a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0));
 		const key = `${owner}/${repo}`.toLowerCase() + ` ${refs.join(" ")}`;
 		const near = memory.get(key);
 		if (near) return near;
