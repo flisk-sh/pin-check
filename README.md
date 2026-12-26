@@ -10,7 +10,7 @@ as unknown, never guessed. No account, key, database, AI model or GitHub API.
 
 What is sent, cached and logged is on the [privacy page](public/privacy.html).
 
-The intended host is `pin-check.flisk.si`. It is not deployed yet.
+Live at https://pin-check.flisk.si.
 
 ## GitHub Action
 
@@ -36,7 +36,9 @@ Code scanning is free for public repositories; private ones need GitHub Code Sec
 
 ## Connect
 
-Once deployed (it is not yet): remote MCP server, Streamable HTTP, no authentication, at `https://pin-check.flisk.si/mcp`
+<a href="https://mcps.flisk.si/#pin-check"><img width="380" height="200" src="https://mcps.flisk.si/card/pin-check.svg" alt="Actions Pin Check MCP server"></a>
+
+Remote MCP server, Streamable HTTP, no authentication, at `https://pin-check.flisk.si/mcp`
 
 - Claude Code: `claude mcp add --transport http pin-check https://pin-check.flisk.si/mcp`
 - claude.ai: Settings, Connectors, Add custom connector, paste the address.
