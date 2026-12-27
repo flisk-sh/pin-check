@@ -1,0 +1,259 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Actions Pin Check",
+		"version": "1.0.0",
+		"summary": "See if the GitHub Actions of a repository are pinned to commits.",
+		"description": "Reads the workflow files of a public repository under their usual names. It is free and needs no key. One address may start 30 new checks an hour, and everybody together 5000 a day. A report of the last 10 minutes is given again and does not count.",
+		"license": {
+			"name": "MIT",
+			"identifier": "MIT"
+		}
+	},
+	"servers": [
+		{
+			"url": "https://pin-check.flisk.si"
+		}
+	],
+	"security": [],
+	"paths": {
+		"/api/check": {
+			"get": {
+				"operationId": "checkActions",
+				"summary": "Check the actions of one repository",
+				"description": "Files with other names are not read, and `notes` says so. Your own files can be checked with the MCP tool at POST /mcp.",
+				"parameters": [
+					{
+						"name": "repo",
+						"in": "query",
+						"required": true,
+						"description": "A public GitHub repository: owner/name or its address.",
+						"schema": {
+							"type": "string"
+						},
+						"example": "flisk-sh/platform"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The report. A repository that does not exist or is private gives `score: null`, no findings and a note.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Report"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "It is not a GitHub repository.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many new checks: from your address in this hour, or from everybody together today.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						},
+						"headers": {
+							"Retry-After": {
+								"description": "Seconds to wait.",
+								"schema": {
+									"type": "integer"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Something broke on our side.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "GitHub could not be read now.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Too many checks at this moment.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						},
+						"headers": {
+							"Retry-After": {
+								"description": "Seconds to wait.",
+								"schema": {
+									"type": "integer"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"Report": {
+				"type": "object",
+				"properties": {
+					"repo": {
+						"type": "string"
+					},
+					"score": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"minimum": 0,
+						"maximum": 100,
+						"description": "The share of actions from elsewhere that are pinned. null when there are none."
+					},
+					"counts": {
+						"type": "object",
+						"properties": {
+							"mutable": {
+								"type": "integer"
+							},
+							"unknown": {
+								"type": "integer"
+							},
+							"pinned": {
+								"type": "integer"
+							},
+							"local": {
+								"type": "integer"
+							}
+						},
+						"required": [
+							"mutable",
+							"unknown",
+							"pinned",
+							"local"
+						],
+						"additionalProperties": false
+					},
+					"findings": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Finding"
+						}
+					},
+					"filesRead": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"notes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"checkedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"incomplete": {
+						"type": "boolean",
+						"description": "true when a file could not be read. Try again later."
+					}
+				},
+				"required": [
+					"score",
+					"counts",
+					"findings",
+					"filesRead",
+					"notes",
+					"checkedAt",
+					"incomplete"
+				],
+				"additionalProperties": false
+			},
+			"Finding": {
+				"type": "object",
+				"properties": {
+					"file": {
+						"type": "string"
+					},
+					"line": {
+						"type": "integer"
+					},
+					"uses": {
+						"type": "string",
+						"description": "The line as it is written."
+					},
+					"status": {
+						"type": "string",
+						"description": "mutable means that somebody can change what runs.",
+						"enum": [
+							"mutable",
+							"unknown",
+							"pinned",
+							"local"
+						]
+					},
+					"sha": {
+						"type": "string",
+						"description": "The commit it points to now, or \"unknown\"."
+					},
+					"replacement": {
+						"type": "string",
+						"description": "What to write after `uses:`."
+					},
+					"detail": {
+						"type": "string"
+					},
+					"fix": {
+						"type": "string",
+						"description": "What to do."
+					}
+				},
+				"required": [
+					"file",
+					"uses",
+					"status",
+					"detail"
+				],
+				"additionalProperties": false
+			},
+			"Error": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "string",
+						"description": "What went wrong, one sentence for a person."
+					}
+				},
+				"required": [
+					"error"
+				],
+				"additionalProperties": false
+			}
+		}
+	}
+}

@@ -44,6 +44,7 @@ Remote MCP server, Streamable HTTP, no authentication, at `https://pin-check.fli
 - claude.ai: Settings, Connectors, Add custom connector, paste the address.
 
 JSON API: `GET /api/check?repo=owner/name`. Pasted files are accepted by the MCP tool only.
+Every call and answer: `/openapi.json` (`public/openapi.json`). Everybody together may start 5,000 new checks a day.
 
 ## What is read with repo_url
 

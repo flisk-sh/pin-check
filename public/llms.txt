@@ -1,0 +1,17 @@
+# Actions Pin Check
+
+> Says which GitHub Actions of a public repository are not pinned to a commit, with the commit to write instead. Free, without an account or a key.
+
+## API
+
+- [Description of the API](https://pin-check.flisk.si/openapi.json): OpenAPI 3.1, every call with its answers
+- [Example](https://pin-check.flisk.si/api/check?repo=flisk-sh/platform)
+
+## For agents
+
+- MCP server without sign-in: `https://pin-check.flisk.si/mcp` (Streamable HTTP)
+
+## More
+
+- [Source code](https://github.com/flisk-sh/pin-check)
+- [All Flisk APIs](https://platform.flisk.si/apis)

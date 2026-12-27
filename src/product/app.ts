@@ -1,5 +1,6 @@
 // Actions Pin Check on the reusable parts: one MCP tool and one API route.
 import { createChecker, type SharedCache } from "../core/checker";
+import { dayRefusal } from "../core/daily";
 import type { Fetcher } from "../core/fetch";
 import { isAnthropicOutbound, RateLimiter, rateKey } from "../core/guard";
 import { type App, json } from "../core/http";
@@ -77,7 +78,7 @@ function limiter(perHour: number) {
 	};
 }
 
-export function createApp(options: { fetcher: Fetcher; cache?: SharedCache; now?: () => Date }): App {
+export function createApp(options: { fetcher: Fetcher; cache?: SharedCache; dayWait?: () => Promise<number>; now?: () => Date }): App {
 	const deps: Deps = {
 		fetcher: options.fetcher,
 		resolve: createResolver(options.fetcher, options.cache),
@@ -86,6 +87,7 @@ export function createApp(options: { fetcher: Fetcher; cache?: SharedCache; now?
 	const repoChecker = createChecker((key) => checkRepo(JSON.parse(key) as Repo, deps), {
 		name: SITE.id,
 		cache: options.cache,
+		dayWait: options.dayWait,
 		ttlSeconds: 600,
 		perHour: 30,
 		perHourShared: 300,
@@ -123,7 +125,9 @@ export function createApp(options: { fetcher: Fetcher; cache?: SharedCache; now?
 							const files = readFiles(args.files);
 							if (!files) return { error: BAD_FILES };
 							const refused = fileLimit(ip);
-							return refused ? { error: refused.error } : reportText(await checkFiles(files, deps));
+							if (refused) return { error: refused.error };
+							const wait = (await options.dayWait?.()) ?? 0;
+							return wait ? { error: dayRefusal(wait).error } : reportText(await checkFiles(files, deps));
 						}
 						const result = await repository(args.repo_url, ip);
 						return "error" in result ? { error: result.error } : reportText(result);
