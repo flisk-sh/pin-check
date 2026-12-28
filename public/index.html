@@ -12,40 +12,61 @@
 <meta property="og:image" content="https://pin-check.flisk.si/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10110f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
 <link rel="stylesheet" href="/shell.css">
 <link rel="stylesheet" href="/product.css">
 <script src="/app.js" defer></script>
-<script src="https://flisk.si/assets/bar.js" defer></script></head>
+<script src="https://flisk.si/assets/bar.js" defer></script>
+<script src="https://flisk.si/assets/footer.js" defer></script>
+</head>
 <body>
-<main>
-<h1>Actions Pin Check</h1>
-<p>Are your GitHub Actions pinned to commit SHAs?</p>
+<a class="skip" href="#main">Skip to content</a>
+<div class="hd"><div class="top"><a class="brand" href="/">Actions Pin Check</a><nav aria-label="Actions Pin Check"><a href="#agents">For your assistant</a><a href="#limits">Limits</a><a href="https://github.com/flisk-sh/pin-check">GitHub</a></nav></div></div>
+<main id="main" tabindex="-1">
+<section class="hero"><div class="wrap stage">
+<div class="ask">
+<h1>Paste a repo. <span class="px">Pin its actions.</span></h1>
+<p class="lede">A tag like v4 can be moved to other code. See which GitHub Actions can change under you, and the exact line to write instead.</p>
 <form id="form" action="/" method="get">
 <label for="repo">Public GitHub repository</label>
 <div class="row">
-<input id="repo" name="repo" type="text" inputmode="url" placeholder="https://github.com/owner/name" required maxlength="300">
-<button type="submit">Check</button>
+<input id="repo" name="repo" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="owner/name" required maxlength="300">
+<button class="btn" type="submit">Check</button>
 </div>
 </form>
+<p class="try">Try <button type="button" data-try="flisk-sh/flisk-cli">flisk-sh/flisk-cli</button> <button type="button" data-try="expressjs/express">expressjs/express</button></p>
 <noscript><p>This form needs JavaScript. The JSON API works without it: <code>/api/check?repo=owner/name</code></p></noscript>
 <p id="status" role="status"></p>
-<div id="result" hidden>
+<div id="verdict" hidden>
 <h2 id="score" tabindex="-1"></h2>
-<p id="summary"></p>
-<ul id="findings"></ul>
-<ul id="notes" class="note"></ul>
-<p id="data" class="note"></p>
+<p id="facts"></p>
 </div>
-<h2>Use it from your assistant</h2>
-<p>Add this remote MCP server, no account or key:</p>
+<details class="note" id="about" hidden><summary>What was read</summary><ul id="notes"></ul></details>
+</div>
+<div class="shown">
+<h2 class="cap" id="shown-heading">Workflow files</h2>
+<div id="shown"></div>
+</div>
+</div></section>
+<section><div class="wrap duo">
+<div>
+<h2 id="agents">Ask your assistant</h2>
+<p>Add this remote MCP server. It needs no account or key.</p>
 <pre tabindex="0"><code>https://pin-check.flisk.si/mcp</code></pre>
 <p>Then ask: "Are the actions in github.com/owner/name pinned?"</p>
-<h2>What it cannot tell</h2>
-<p>A repository check reads only <code>action.yml</code> and a fixed list of common workflow file names, because folders cannot be listed without the GitHub API. For other names, paste the files through your assistant. A pin fixes which code runs, not whether that code is safe.</p>
+</div>
+<div>
+<h2 id="limits">What it cannot tell</h2>
+<p>A repository check reads only <code>action.yml</code> and a fixed list of common workflow file names, because folders cannot be listed without the GitHub API. For other names, paste the files through your assistant.</p>
+<p>A pin fixes which code runs, not whether that code is safe.</p>
+</div>
+</div></section>
 </main>
-<footer><a href="https://flisk.si/privacy/">Privacy</a>. <a href="https://github.com/flisk-sh/pin-check">Source (MIT)</a></footer>
+<footer><a href="https://flisk.si/privacy/">Privacy</a>. <a href="https://github.com/flisk-sh/pin-check">Source (MIT)</a>.</footer>
 </body>
 </html>
