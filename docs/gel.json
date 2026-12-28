@@ -2,5 +2,13 @@
   "status": "production",
   "owner": "odykyi",
   "mode": "report",
-  "mcp_server": { "url": "https://pin-check.flisk.si/mcp" }
+  "mcp_server": {
+    "url": "https://pin-check.flisk.si/mcp"
+  },
+  "guards": {
+    "mcp-server": "block"
+  },
+  "enforce": [
+    "mcp-server"
+  ]
 }
