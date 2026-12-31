@@ -1,11 +1,11 @@
 {
-  "measuredAt": "2026-12-28T17:09:48.911Z",
-  "day": "2026-12-27",
+  "measuredAt": "2026-12-31T07:14:39.923Z",
+  "day": "2026-12-30",
   "dailyLimit": 100000,
   "scripts": [
     {
       "script": "pin-check",
-      "requests": 235,
+      "requests": 124,
       "errors": 0
     }
   ]
