@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-28T17:11:39.865Z",
+  "measuredAt": "2026-12-31T07:15:14.480Z",
   "url": "https://pin-check.flisk.si/mcp",
   "userAgent": "gel-mcp-probe/1.0 (+https://github.com/flisk-sh/gel)",
   "auth": "none",
@@ -33,7 +33,7 @@
       "required": false,
       "ok": true,
       "status": 200,
-      "ms": 250
+      "ms": 174
     },
     {
       "step": "initialize",
@@ -41,7 +41,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 33
+      "ms": 34
     },
     {
       "step": "initialized",
@@ -57,7 +57,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 115
+      "ms": 56
     },
     {
       "step": "tools/list (2026-07-28)",
@@ -65,7 +65,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 18
+      "ms": 17
     },
     {
       "step": "GET",
@@ -73,7 +73,7 @@
       "required": true,
       "ok": true,
       "status": 405,
-      "ms": 58
+      "ms": 14
     }
   ]
 }
